@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trust Finance & Operations Tracker</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Header & Live Clock */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .clock-pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+
+    .sync-bar {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: #dbeafe;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-mini {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Container */
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* API URL Config Box (Collapsible) */
+    .config-box {
+      background: var(--warning-bg);
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .config-box input {
+      margin-top: 6px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 4px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Card & Forms */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      display: none;
+    }
+
+    .card.active {
+      display: block;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+
+    input[readonly] {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Auto-timestamp notice */
+    .timestamp-notice {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Variance Alert Box */
+    .variance-box {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      display: none;
+    }
+
+    .variance-box.ok {
+      display: block;
+      background: var(--success-bg);
+      border: 1px solid #86efac;
+      color: var(--success);
+    }
+
+    .variance-box.flag {
+      display: block;
+      background: var(--danger-bg);
+      border: 2px solid #f87171;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    /* Submit Button */
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.15s;
+    }
+
+    .submit-btn:hover {
+      background: #1e40af;
+    }
+
+    .submit-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 92%;
+      width: 460px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 999;
+      display: none;
+    }
+
+    .toast.success {
+      background: #14532d;
+      color: #fff;
+      display: block;
+    }
+
+    .toast.error {
+      background: #991b1b;
+      color: #fff;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <h1>Trust Operations Tracker</h1>
+      <div class="clock-pill">
+        <span class="dot"></span>
+        <span id="liveClock">Loading time...</span>
+      </div>
+    </div>
+    <div class="sync-bar">
+      <span id="syncStatus">Ready to sync master data</span>
+      <div>
+        <button class="btn-mini" onclick="loadMasterData()">↻ Refresh Lists</button>
+        <button class="btn-mini" onclick="toggleConfig()">⚙ API URL</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Web App URL Configuration -->
+    <div id="configBox" class="config-box" style="display:none;">
+      <strong>Google Apps Script Web App URL:</strong>
+      <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button class="btn-mini" style="background:#1e3a8a; padding:7px 14px;" onclick="saveApiUrl()">Save & Connect</button>
+    </div>
+
+    <!-- 5-Tab Navigation -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('donation', this)">Donation</button>
+      <button class="tab-btn" onclick="switchTab('cash_box', this)">Cash Box</button>
+      <button class="tab-btn" onclick="switchTab('bank_deposit', this)">Bank Deposit</button>
+      <button class="tab-btn" onclick="switchTab('expense', this)">Expense</button>
+      <button class="tab-btn" onclick="switchTab('item_master', this)">Item Rate</button>
+    </div>
+
+    <!-- 1. DONATIONS FORM -->
+    <form id="form-donation" class="card active" onsubmit="submitForm(event, 'donation')">
+      <div class="card-title">Log Named Donation</div>
+      <div class="card-sub">Cash donations are automatically flagged as unbanked until deposited.</div>
+
+      <div class="timestamp-notice">
+        <span>Auto-Timestamp (Device Clock):</span>
+        <strong class="auto-ts-preview">--</strong>
+      </div>
+
+      <div class="form-group">
+        <label>Event / Occasion Name <span class="req">*</span></label>
+        <input type="text" name="eventName" placeholder="e.g., Annual Temple Annadhanam" required />
+      </div>
+
+      <div class="form-group">
+        <label>Donor Full Name <span class="req">*</span></label>
+        <input type="text" name="donorName" placeholder="Enter donor name" required />
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" name="phoneNumber" placeholder="10-digit mobile" />
+        </div>
+        <div class="form-group">
+          <label>Amount (INR) <span class="req">*</span></label>
+          <input type="number" name="amount" min="1" step="0.01" placeholder="0.00" required />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Payment Mode <span class="req">*</span></label>
+          <select name="paymentMode" required>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Receipt Number <span class="req">*</span></label>
+          <input type="text" name="receiptNumber" placeholder="e.g., REC-104" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <input type="text" name="notes" placeholder="Optional remarks" />
+      </div>
+
+      <button type="submit" class="submit-btn">Save Donation</button>
+    </form>
+
+    <!-- 2. CASH BOX OPENINGS FORM -->
+    <form id="form-cash_box" class="card" onsubmit="submitForm(event, 'cash_box')">
+      <div class="card-title">Anonymous Cash-Box Opening</div>
+      <div class="card-sub">Starts the 3-day bank deposit SLA timer automatically.</div>
+
+      <div class="timestamp-notice">
+        <span>Opening Timestamp (Device Clock):</span>
+        <strong class="auto-ts-preview">--</strong>
+      </div>
+
+      <div class="form-group">
+        <label>Event Name <span class="req">*</span></label>
+        <input type="text" name="eventName" placeholder="e.g., Village Medical Camp" required />
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Box Location / ID <span class="req">*</span></label>
+          <input type="text" name="boxLocation" placeholder="e.g., Main Hall Box #2" required />
+        </div>
+        <div class="form-group">
+          <label>Counted Cash (INR) <span class="req">*</span></label>
+          <input type="number" name="countedAmount" min="1" step="0.01" placeholder="0.00" required />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Witness 1 Name <span class="req">*</span></label>
+          <input type="text" name="witness1" placeholder="Full name" required />
+        </div>
+        <div class="form-group">
+          <label>Witness 2 Name <span class="req">*</span></label>
+          <input type="text" name="witness2" placeholder="Full name" required />
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">Record Cash-Box Tally</button>
+    </form>
+
+    <!-- 3. BANK DEPOSITS FORM -->
+    <form id="form-bank_deposit" class="card" onsubmit="submitForm(event, 'bank_deposit')">
+      <div class="card-title">Record Bank Deposit</div>
+      <div class="card-sub">Closes the deposit lag loop on pending cash donations or cash boxes.</div>
+
+      <div class="timestamp-notice">
+        <span>Deposit Timestamp (Device Clock):</span>
+        <strong class="auto-ts-preview">--</strong>
+      </div>
+
+      <div class="form-group">
+        <label>Bank Account <span class="req">*</span></label>
+        <input type="text" name="bankAccount" value="City Union Bank (CUB) - Trust A/c" required />
+      </div>
+
+      <div class="form-group">
+        <label>Cash Source Type <span class="req">*</span></label>
+        <select name="sourceType" id="depositSourceType" onchange="populatePendingSources()" required>
+          <option value="Cash Box Opening">Cash Box Opening</option>
+          <option value="Named Cash Donation">Named Cash Donation</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Select Pending Unbanked Record <span class="req">*</span></label>
+        <select name="sourceReferenceId" id="pendingSourceSelect" onchange="autoFillDepositAmount()" required>
+          <option value="">-- Loading unbanked records... --</option>
+        </select>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Amount Deposited (INR) <span class="req">*</span></label>
+          <input type="number" name="amountDeposited" id="depositAmountInput" min="1" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <label>Bank Slip / Ref No. <span class="req">*</span></label>
+          <input type="text" name="slipReference" placeholder="Counterfoil / UTR" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Deposited / Verified By <span class="req">*</span></label>
+        <input type="text" name="verifiedBy" placeholder="Volunteer / Trustee name" required />
+      </div>
+
+      <button type="submit" class="submit-btn">Confirm Bank Deposit</button>
+    </form>
+
+    <!-- 4. EXPENSES FORM (WITH LIVE >5% VARIANCE WARNING) -->
+    <form id="form-expense" class="card" onsubmit="submitForm(event, 'expense')">
+      <div class="card-title">Log Event Expense</div>
+      <div class="card-sub">Automatically checks unit price against Item Master (+5% max cap).</div>
+
+      <div class="timestamp-notice">
+        <span>Expense Timestamp (Device Clock):</span>
+        <strong class="auto-ts-preview">--</strong>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Event Name <span class="req">*</span></label>
+          <input type="text" name="eventName" placeholder="e.g., Annadhanam" required />
+        </div>
+        <div class="form-group">
+          <label>Vendor Name <span class="req">*</span></label>
+          <input type="text" name="vendorName" placeholder="Supplier name" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Select Master Item <span class="req">*</span></label>
+        <select name="itemCode" id="expenseItemSelect" onchange="onExpenseItemChange()" required>
+          <option value="">-- Loading Item Master... --</option>
+        </select>
+        <input type="hidden" name="itemName" id="expenseItemNameHidden" />
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Standard Rate (INR)</label>
+          <input type="text" id="expenseStdRateDisplay" readonly placeholder="Auto-filled" />
+        </div>
+        <div class="form-group">
+          <label>Max Allowed (+5%)</label>
+          <input type="text" id="expenseMaxRateDisplay" readonly placeholder="Auto-filled" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Quantity <span class="req">*</span></label>
+          <input type="number" name="quantity" id="expenseQtyInput" min="0.01" step="0.01" placeholder="0" oninput="evaluatePriceVariance()" required />
+        </div>
+        <div class="form-group">
+          <label>Actual Unit Rate (INR) <span class="req">*</span></label>
+          <input type="number" name="actualUnitRate" id="expenseActualRateInput" min="0.01" step="0.01" placeholder="0.00" oninput="evaluatePriceVariance()" required />
+        </div>
+      </div>
+
+      <!-- Real-Time Variance Alert Banner -->
+      <div id="varianceAlertBox" class="variance-box"></div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Total Bill (INR)</label>
+          <input type="text" id="expenseTotalDisplay" readonly value="₹ 0.00" />
+        </div>
+        <div class="form-group">
+          <label>Payment Mode <span class="req">*</span></label>
+          <select name="paymentMode" required>
+            <option value="UPI">UPI</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Cash">Cash</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Bill / Invoice Number <span class="req">*</span></label>
+        <input type="text" name="billReference" placeholder="e.g., INV-8821" required />
+      </div>
+
+      <button type="submit" class="submit-btn">Submit Expense</button>
+    </form>
+
+    <!-- 5. ITEM MASTER FORM -->
+    <form id="form-item_master" class="card" onsubmit="submitForm(event, 'item_master')">
+      <div class="card-title">Add Standard Item Rate</div>
+      <div class="card-sub">Sets the baseline rate and 5% variance ceiling in Item_Master.</div>
+
+      <div class="timestamp-notice">
+        <span>Updated Timestamp (Device Clock):</span>
+        <strong class="auto-ts-preview">--</strong>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Item Code <span class="req">*</span></label>
+          <input type="text" name="itemCode" placeholder="e.g., GRO-004" required />
+        </div>
+        <div class="form-group">
+          <label>Category <span class="req">*</span></label>
+          <select name="category" required>
+            <option value="Groceries">Groceries</option>
+            <option value="Catering">Catering</option>
+            <option value="Transport">Transport</option>
+            <option value="Tent & Sound">Tent & Sound</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Item Description <span class="req">*</span></label>
+        <input type="text" name="itemName" placeholder="e.g., Ponni Rice (25kg Bag)" required />
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Unit <span class="req">*</span></label>
+          <input type="text" name="unit" placeholder="kg / liters / plates / bag" required />
+        </div>
+        <div class="form-group">
+          <label>Standard Rate (INR) <span class="req">*</span></label>
+          <input type="number" name="standardRate" min="0.01" step="0.01" placeholder="0.00" required />
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">Save to Item Master</button>
+    </form>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Replace with your deployed Google Apps Script Web App URL (/exec)
+    const DEFAULT_API_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
+
+    let masterState = {
+      items: [],
+      pendingCashDonations: [],
+      pendingCashBoxes: []
+    };
+
+    function getApiUrl() {
+      return localStorage.getItem('trust_tracker_api_url') || DEFAULT_API_URL;
+    }
+
+    function toggleConfig() {
+      const box = document.getElementById('configBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      document.getElementById('apiUrlInput').value = getApiUrl() === 'YOUR_APPS_SCRIPT_WEB_APP_URL' ? '' : getApiUrl();
+    }
+
+    function saveApiUrl() {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (!val.startsWith('https://script.google.com/')) {
+        showToast('Please enter a valid Google Apps Script /exec URL.', 'error');
+        return;
+      }
+      localStorage.setItem('trust_tracker_api_url', val);
+      document.getElementById('configBox').style.display = 'none';
+      showToast('API URL saved! Syncing sheet data...', 'success');
+      loadMasterData();
+    }
+
+    /* ========================================================================
+       1. LIVE DEVICE CLOCK (Updates every second; no manual input allowed)
+       ======================================================================== */
+    function updateLiveClocks() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      });
+      const timeStr = now.toLocaleTimeString('en-IN', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      });
+      const fullPreview = `${dateStr}, ${timeStr}`;
+
+      document.getElementById('liveClock').textContent = fullPreview;
+      document.querySelectorAll('.auto-ts-preview').forEach(el => {
+        el.textContent = fullPreview;
+      });
+    }
+    setInterval(updateLiveClocks, 1000);
+    updateLiveClocks();
+
+    /* ========================================================================
+       2. TAB NAVIGATION
+       ======================================================================== */
+    function switchTab(tabKey, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.getElementById('form-' + tabKey).classList.add('active');
+    }
+
+    /* ========================================================================
+       3. FETCH ITEM MASTER & PENDING DEPOSITS (GET)
+       ======================================================================== */
+    async function loadMasterData() {
+      const apiUrl = getApiUrl();
+      const statusEl = document.getElementById('syncStatus');
+
+      if (!apiUrl || apiUrl === 'YOUR_APPS_SCRIPT_WEB_APP_URL') {
+        document.getElementById('configBox').style.display = 'block';
+        statusEl.textContent = '⚠ Set Apps Script URL to sync';
+        return;
+      }
+
+      statusEl.textContent = 'Syncing with Google Sheet...';
+      try {
+        const res = await fetch(`${apiUrl}?action=init`);
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          masterState.items = data.items || [];
+          masterState.pendingCashDonations = data.pendingCashDonations || [];
+          masterState.pendingCashBoxes = data.pendingCashBoxes || [];
+
+          populateExpenseItems();
+          populatePendingSources();
+          statusEl.textContent = `Synced (${masterState.items.length} items, ${masterState.pendingCashBoxes.length + masterState.pendingCashDonations.length} unbanked)`;
+        } else {
+          throw new Error(data.message);
+        }
+      } catch (err) {
+        statusEl.textContent = 'Sync failed — check API URL/permissions';
+        showToast('Sync Error: ' + err.message, 'error');
+      }
+    }
+
+    function populateExpenseItems() {
+      const select = document.getElementById('expenseItemSelect');
+      select.innerHTML = '<option value="">-- Choose an item --</option>';
+      masterState.items.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.code;
+        opt.textContent = `${item.code} — ${item.name} (Std: ₹${item.standardRate}/${item.unit})`;
+        opt.dataset.name = item.name;
+        opt.dataset.stdRate = item.standardRate;
+        opt.dataset.maxRate = item.maxAllowedRate || (item.standardRate * 1.05);
+        opt.dataset.unit = item.unit;
+        select.appendChild(opt);
+      });
+    }
+
+    function populatePendingSources() {
+      const type = document.getElementById('depositSourceType').value;
+      const select = document.getElementById('pendingSourceSelect');
+      select.innerHTML = '<option value="">-- Select unbanked record --</option>';
+
+      const list = type === 'Cash Box Opening'
+        ? masterState.pendingCashBoxes
+        : masterState.pendingCashDonations;
+
+      if (list.length === 0) {
+        select.innerHTML = '<option value="">No pending unbanked records found</option>';
+        return;
+      }
+
+      list.forEach(rec => {
+        const opt = document.createElement('option');
+        opt.value = rec.id;
+        const labelDetail = type === 'Cash Box Opening' ? rec.location : rec.donor;
+        opt.textContent = `${rec.id} | ${labelDetail} | ₹${rec.amount} (${rec.date.split(' ')[0]})`;
+        opt.dataset.amount = rec.amount;
+        select.appendChild(opt);
+      });
+    }
+
+    function autoFillDepositAmount() {
+      const select = document.getElementById('pendingSourceSelect');
+      const selected = select.options[select.selectedIndex];
+      if (selected && selected.dataset.amount) {
+        document.getElementById('depositAmountInput').value = selected.dataset.amount;
+      }
+    }
+
+    /* ========================================================================
+       4. REAL-TIME >5% EXPENSE VARIANCE CHECKER
+       ======================================================================== */
+    function onExpenseItemChange() {
+      const select = document.getElementById('expenseItemSelect');
+      const opt = select.options[select.selectedIndex];
+
+      if (!opt || !opt.value) {
+        document.getElementById('expenseItemNameHidden').value = '';
+        document.getElementById('expenseStdRateDisplay').value = '';
+        document.getElementById('expenseMaxRateDisplay').value = '';
+        document.getElementById('varianceAlertBox').className = 'variance-box';
+        return;
+      }
+
+      const stdRate = parseFloat(opt.dataset.stdRate) || 0;
+      const maxRate = parseFloat(opt.dataset.maxRate) || (stdRate * 1.05);
+
+      document.getElementById('expenseItemNameHidden').value = opt.dataset.name;
+      document.getElementById('expenseStdRateDisplay').value = `₹ ${stdRate.toFixed(2)} / ${opt.dataset.unit}`;
+      document.getElementById('expenseMaxRateDisplay').value = `₹ ${maxRate.toFixed(2)} / ${opt.dataset.unit}`;
+
+      evaluatePriceVariance();
+    }
+
+    function evaluatePriceVariance() {
+      const select = document.getElementById('expenseItemSelect');
+      const opt = select.options[select.selectedIndex];
+      const qty = parseFloat(document.getElementById('expenseQtyInput').value) || 0;
+      const actualRate = parseFloat(document.getElementById('expenseActualRateInput').value) || 0;
+      const alertBox = document.getElementById('varianceAlertBox');
+
+      // Update total display
+      document.getElementById('expenseTotalDisplay').value = `₹ ${(qty * actualRate).toFixed(2)}`;
+
+      if (!opt || !opt.value || actualRate <= 0) {
+        alertBox.className = 'variance-box';
+        return;
+      }
+
+      const stdRate = parseFloat(opt.dataset.stdRate) || 0;
+      if (stdRate <= 0) {
+        alertBox.className = 'variance-box';
+        return;
+      }
+
+      const variancePct = ((actualRate - stdRate) / stdRate) * 100;
+
+      if (variancePct > 5.0) {
+        const excessPerUnit = (actualRate - stdRate).toFixed(2);
+        alertBox.className = 'variance-box flag';
+        alertBox.innerHTML = `⚠ PRICE VARIANCE ALERT: +${variancePct.toFixed(2)}% above standard rate (₹${excessPerUnit}/unit extra). This entry will be flagged in the sheet.`;
+      } else {
+        alertBox.className = 'variance-box ok';
+        alertBox.innerHTML = `✓ Within Policy: ${variancePct >= 0 ? '+' : ''}${variancePct.toFixed(2)}% variance against standard rate (₹${stdRate.toFixed(2)}).`;
+      }
+    }
+
+    /* ========================================================================
+       5. FORM SUBMISSION (Injects Exact Device Timestamp at Click Moment)
+       ======================================================================== */
+    async function submitForm(event, type) {
+      event.preventDefault();
+      const apiUrl = getApiUrl();
+
+      if (!apiUrl || apiUrl === 'https://script.google.com/macros/s/AKfycbzKWMwOZdjDktlr6Z9Xgmw1MIpeTASGKIn_NhBjCtnJEioYooNtc3OrLV8ONqv1iAS4rw/exec') {
+        toggleConfig();
+        showToast('Please paste and save your Google Apps Script URL first.', 'error');
+        return;
+      }
+
+      const form = event.target;
+      const submitBtn = form.querySelector('.submit-btn');
+      const originalBtnText = submitBtn.textContent;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Recording...';
+
+      // Build JSON payload from form inputs
+      const formData = new FormData(form);
+      const payload = { type: type };
+      formData.forEach((value, key) => {
+        payload[key] = value;
+      });
+
+      // Capture exact device timestamp & timezone at the moment of submission
+      const now = new Date();
+      payload.deviceTimestamp = now.toISOString();
+      payload.deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          showToast(`✓ ${result.message} at ${result.recordedAt}`, 'success');
+          form.reset();
+          if (type === 'expense') {
+            document.getElementById('varianceAlertBox').className = 'variance-box';
+            document.getElementById('expenseTotalDisplay').value = '₹ 0.00';
+            document.getElementById('expenseStdRateDisplay').value = '';
+            document.getElementById('expenseMaxRateDisplay').value = '';
+          }
+          // Refresh dropdowns so newly logged cash boxes/donations/items appear immediately
+          loadMasterData();
+        } else {
+          throw new Error(result.message || 'Unknown server error');
+        }
+      } catch (err) {
+        showToast('Submission failed: ' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
+    }
+
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `toast ${type}`;
+      setTimeout(() => {
+        toast.className = 'toast';
+      }, 4500);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', loadMasterData);
+  </script>
+</body>
+</html>
